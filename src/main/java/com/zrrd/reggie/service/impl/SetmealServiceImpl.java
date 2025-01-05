@@ -17,7 +17,7 @@ import java.util.List;
 
 @Slf4j
 @Service
-public class SetmealServiceImpl extends ServiceImpl<SetMealMapper, SetMeal> implements SetMealService {
+public class SetmealServiceImpl extends ServiceImpl<SetMealMapper, Setmeal> implements SetMealService {
 
     @Autowired
     private SetmealDishMapper setmealDishMapper;

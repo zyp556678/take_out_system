@@ -5,12 +5,11 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.zrrd.reggie.bean.*;
 import com.zrrd.reggie.common.R;
 import com.zrrd.reggie.service.CategoryService;
+import com.zrrd.reggie.service.SetMealService;
 import com.zrrd.reggie.service.SetmealDishService;
-import com.zrrd.reggie.service.SetmealService;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.Cacheable;
-import org.springframework.context.annotation.Bean;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
@@ -21,7 +20,7 @@ import java.util.List;
 public class SetmealController {
 
     @Autowired
-    private SetmealService setmealService;
+    private SetMealService setMealService;
     @Autowired
     private CategoryService categoryService;
     @Autowired
@@ -39,7 +38,7 @@ public class SetmealController {
             wrapper.like("name",name);
         }
         //执行分页
-        setmealService.page(pageInfo,wrapper);
+        setMealService.page(pageInfo,wrapper);
 
         //新建dto的分页对象
         Page<SetmealDto> dtoPage = new Page<>();
@@ -75,7 +74,7 @@ public class SetmealController {
     @PostMapping
     public R<String> save(@RequestBody SetmealDto dto){
         //调用业务层的新增方法
-        setmealService.saveSetmeal(dto);
+        setMealService.setMeal(dto);
         return R.success("新增成功");
     }
 
@@ -83,7 +82,7 @@ public class SetmealController {
     @GetMapping("/{setmealId}")
     public R<SetmealDto> getById(@PathVariable("setmealId") Long setmealId){
         //根据id获取套餐对象
-        Setmeal setmeal = setmealService.getById(setmealId);
+        Setmeal setmeal = setMealService.getById(setmealId);
         //新建一个dto对象
         SetmealDto dto = new SetmealDto();
         //属性复制
@@ -102,7 +101,7 @@ public class SetmealController {
     //修改套餐
     @PutMapping
     public R<String> update(@RequestBody SetmealDto dto){
-        setmealService.updateSetmeal(dto);
+        setMealService.updateSetmeal(dto);
         return R.success("修改成功");
     }
 
@@ -115,7 +114,7 @@ public class SetmealController {
         wrapper.eq("category_id",categoryId);
         wrapper.eq("status",1);
         //执行查询
-        List<Setmeal> setmealList = setmealService.list(wrapper);
+        List<Setmeal> setmealList = setMealService.list(wrapper);
         return R.success(setmealList);
     }
 
