@@ -14,6 +14,11 @@ spring:
       multipart:
         max-file-size: 10MB
         max-request-size: 20MB
+
+    redis:
+      host: localhost
+      port: 6369
+
 mybatis-plus:
   configuration:
     #在映射实体或者属性时，将数据库中表名和字段名中的下划线去掉，按照驼峰命名法映射
@@ -25,3 +30,4 @@ mybatis-plus:
 #文件存放的路径
 reggie:
   path: D:\Desktop\Study\Zrrd\ItemOne\img
+
