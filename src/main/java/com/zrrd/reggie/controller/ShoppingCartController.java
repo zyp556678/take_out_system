@@ -1,13 +1,10 @@
 package com.zrrd.reggie.controller;
 
-
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.zrrd.reggie.bean.ShoppingCart;
 import com.zrrd.reggie.common.R;
 import com.zrrd.reggie.common.ThreadLocalUtil;
 import com.zrrd.reggie.service.ShoppingCartService;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -17,25 +14,23 @@ import java.util.List;
 @RequestMapping("/shoppingCart")
 public class ShoppingCartController {
 
-    private static final Logger log = LoggerFactory.getLogger(ShoppingCartController.class);
     @Autowired
     private ShoppingCartService shoppingCartService;
 
-
+    //添加购物车
     @PostMapping("/add")
-    public R<ShoppingCart> addCart(@RequestBody ShoppingCart shoppingCart) {
+    public R<ShoppingCart> add(@RequestBody ShoppingCart cart) {
         //返回结果
-        return R.success(shoppingCartService.addCart(shoppingCart));
+        return R.success(shoppingCartService.addCart(cart));
     }
 
-
+    //查询购物车
     @GetMapping("/list")
     public R<List<ShoppingCart>> list() {
         //创建条件构造器
         QueryWrapper<ShoppingCart> wrapper = new QueryWrapper<>();
         wrapper.eq("user_id", ThreadLocalUtil.getCurrentId());
         wrapper.orderByAsc("create_time");
-        wrapper.ge("number",1);
         return R.success(shoppingCartService.list(wrapper));
     }
 
@@ -60,22 +55,19 @@ public class ShoppingCartController {
         Long dishId = shoppingCart.getDishId();
         if (dishId != null) {
             wrapper.eq("dish_id", dishId);
-        }else {
+        } else {
             wrapper.eq("setmeal_id", shoppingCart.getSetmealId());
         }
-        //查询指定的数据
+        //查询出指定的数据
         ShoppingCart cart = shoppingCartService.getOne(wrapper);
-        //判断原有的数量
-        Integer number = cart.getNumber();
-        if (number > 1){
-            //设置数量 -1
-            cart.setNumber((cart.getNumber()) - 1);
-        }else {
-            shoppingCartService.remove(wrapper);
-            return R.success(cart);
-        }
+        //设置数量
+        cart.setNumber(cart.getNumber()-1);
         //更新
         shoppingCartService.updateById(cart);
+        //对更新后的数量判断
+        if (cart.getNumber() <= 0) {
+            shoppingCartService.remove(wrapper);
+        }
         return R.success(cart);
     }
 }

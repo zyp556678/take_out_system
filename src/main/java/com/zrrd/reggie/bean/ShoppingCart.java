@@ -1,6 +1,5 @@
 package com.zrrd.reggie.bean;
 
-
 import com.baomidou.mybatisplus.annotation.FieldFill;
 import com.baomidou.mybatisplus.annotation.TableField;
 import lombok.Data;
@@ -19,7 +18,5 @@ public class ShoppingCart {
     private String dishFlavor;
     private Integer number;
     private BigDecimal amount;
-
     private LocalDateTime createTime;
-
 }

@@ -5,7 +5,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.zrrd.reggie.bean.OrderDetail;
 import com.zrrd.reggie.bean.Orders;
-import com.zrrd.reggie.bean.OredersDto;
+import com.zrrd.reggie.bean.OrdersDto;
 import com.zrrd.reggie.common.R;
 import com.zrrd.reggie.common.ThreadLocalUtil;
 import com.zrrd.reggie.service.OrderDetailService;
@@ -82,15 +82,15 @@ public class OrderController {
         System.out.println("===================以上是查询订单数据=============");
         System.out.println("====================以下为dto数据=================");
 
-        Page<OredersDto> dtoPage = new Page<>();
+        Page<OrdersDto> dtoPage = new Page<>();
         //属性复制 将pageInfo的属性 复制给dtoPage
         BeanUtils.copyProperties(pageInfo, dtoPage,"records");
         //
-        List<OredersDto> dtoList = new ArrayList<>();
+        List<OrdersDto> dtoList = new ArrayList<>();
         //遍历pageInfo中的records
         for (Orders orders : pageInfo.getRecords()) {
             //创建dto对象
-            OredersDto dto = new OredersDto();
+            OrdersDto dto = new OrdersDto();
             //将当前遍历的订单对象属性 完全复制给 dto对象
             BeanUtils.copyProperties(orders,dto);
             QueryWrapper<OrderDetail> queryWrapper = new QueryWrapper<>();

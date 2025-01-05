@@ -1,11 +1,13 @@
 package com.zrrd.reggie.controller;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.zrrd.reggie.bean.Employee;
 import com.zrrd.reggie.common.R;
 import com.zrrd.reggie.service.EmployeeService;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.util.DigestUtils;
 import org.springframework.web.bind.annotation.*;
@@ -54,65 +56,56 @@ public class EmployeeController {
 
     //登出
     @PostMapping("/logout")
-    public R<String> logout(HttpServletRequest request){
+    public R<String> logout(HttpServletRequest request) {
         //删除用户登录成功时候存入Session中的数据
         request.getSession().removeAttribute("emp");
         return R.success("退出成功");
     }
 
-    //Page
+    //分页
     @GetMapping("/page")
-    public R<Page> page(@RequestParam(defaultValue = "1") Integer page,
-                  @RequestParam(defaultValue = "10") Integer pageSize,
-                  String name, HttpServletRequest request) {
-        if(name == null){
-            QueryWrapper<Employee> wrapper = new QueryWrapper<>();
-            Page<Employee> empPage = employeeService.page(new Page<>(page, pageSize), wrapper);
-            return R.success(empPage);
-        }else {
-            QueryWrapper<Employee> wrapper = new QueryWrapper<>();
-            wrapper.like("name", name);
-            Page<Employee> empPage = employeeService.page(new Page<>(page, pageSize), wrapper);
-            return R.success(empPage);
-        }
+    public R<Page> page(int page, int pageSize, String name) {
+        log.info("page = {},pageSize = {},name = {}", page, pageSize, name);
+        //构造分页构造器
+        Page pageInfo = new Page(page, pageSize);
+
+        //构造条件构造器
+        LambdaQueryWrapper<Employee> queryWrapper = new LambdaQueryWrapper();
+        //添加过滤条件
+        queryWrapper.like(StringUtils.isNotEmpty(name), Employee::getName, name);
+        //添加排序条件
+        queryWrapper.orderByDesc(Employee::getUpdateTime);
+        //执行查询
+        employeeService.page(pageInfo, queryWrapper);
+        return R.success(pageInfo);
     }
 
-
-    //添加员工
+    //添加
     @PostMapping
-    public R<String> save(HttpServletRequest request,@RequestBody Employee employee){
-        log.info("新增员工，员工信息：{}",employee.toString());
+    public R<String> save(HttpServletRequest request, @RequestBody Employee employee) {
+        log.info("新增员工，员工信息：{}", employee.toString());
 
         //设置初始密码123456，需要进行md5加密处理
         employee.setPassword(DigestUtils.md5DigestAsHex("123456".getBytes()));
-
         employee.setCreateTime(LocalDateTime.now());
         employee.setUpdateTime(LocalDateTime.now());
-
         //获得当前登录用户的id
         Long empId = (Long) request.getSession().getAttribute("emp");
-
         employee.setCreateUser(empId);
         employee.setUpdateUser(empId);
-
         employeeService.save(employee);
         return R.success("新增员工成功");
     }
 
-    //启用,禁用员工
+    //修改员工状态
     @PutMapping
-    public R<String> update(HttpServletRequest request, @RequestBody Employee employee){
-
-        Long empId = (Long) request.getSession().getAttribute("emp");
-        employee.setUpdateTime(LocalDateTime.now());
-        employee.setUpdateUser(empId);
-        return employeeService.updateById(employee)? R.success("修改成功") : R.error("修改失败");
-
+    public R<String> updateStatus(@RequestBody Employee employee,HttpServletRequest request) {
+        return employeeService.updateById(employee) == true ? R.success("更新状态成功") : R.error("更新状态失败");
     }
 
-    //修改员工信息
+    //根据id获取员工信息
     @GetMapping("/{id}")
-    public R<Employee> get(@PathVariable Long id){
+    public R<Employee> getById(@PathVariable("id") Long id){
         return R.success(employeeService.getById(id));
     }
 

@@ -2,7 +2,6 @@ package com.zrrd.reggie.bean;
 
 import com.baomidou.mybatisplus.annotation.FieldFill;
 import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableLogic;
 import lombok.Data;
 
 import java.time.LocalDateTime;
@@ -29,7 +28,4 @@ public class Employee {
 
     @TableField(fill = FieldFill.INSERT_UPDATE)
     private Long updateUser;
-
-
-
 }
