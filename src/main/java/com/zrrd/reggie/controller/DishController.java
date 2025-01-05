@@ -13,11 +13,11 @@ import com.zrrd.reggie.service.DishService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
+import java.util.*;
+import java.util.concurrent.TimeUnit;
 
 @Slf4j
 @RestController
@@ -31,6 +31,9 @@ public class DishController {
 
     @Autowired
     private DishFlavorService dishFlavorService;
+
+    @Autowired
+    private RedisTemplate redisTemplate;
 
 
     //分页查询
@@ -79,6 +82,8 @@ public class DishController {
         log.info("收到添加菜品的请求==>",dto);
         //调用业务层执行添加
         dishService.save(dto);
+        //清除对应分类下的菜品缓存
+        redisTemplate.delete("dish_"+dto.getCategoryId());
         return R.success("添加成功");
     }
 
@@ -105,13 +110,19 @@ public class DishController {
     @PutMapping
     public R<String> update(@RequestBody DishDto dto){
         dishService.updateDish(dto);
+        //清除对应分类下的菜品缓存
+        redisTemplate.delete("dish_"+dto.getCategoryId());
         return R.success("修改成功");
     }
+
 
     //删除菜品
     @DeleteMapping
     public R<String> delete(Long[] ids){
         dishService.deleteDish(ids);
+        //清除所有分类下的缓存
+        Set keys = redisTemplate.keys("dish_*");
+        redisTemplate.delete(keys);
         //返回
         return R.success("删除成功");
     }
@@ -142,6 +153,20 @@ public class DishController {
     //根据分类id查询菜品列表
     @GetMapping("/list")
     public R<List<DishDto>> list(Long categoryId){
+
+        //定义最终返回集合
+        List<DishDto> dtoList = new ArrayList<>();
+        //定义key
+        String key = "dish_" + categoryId;
+        //从Redis中获取数据
+        dtoList = (List<DishDto>) redisTemplate.opsForValue().get(key);
+        //判断是否为空
+        if (dtoList != null){
+            log.info("======>从缓存中获取菜品数据");
+            return R.success(dtoList);
+        }
+        System.out.println("=================从数据库中获取菜品数据=================");
+
         //条件查询所有菜品集合（根据分类id）
         QueryWrapper<Dish> queryWrapper = new QueryWrapper<>();
         queryWrapper.eq("category_id",categoryId);
@@ -150,8 +175,7 @@ public class DishController {
         queryWrapper.eq("status",1);
 
         List<Dish> dishList = dishService.list(queryWrapper);
-        //创建最终返回的dto集合
-        List<DishDto> dishDtoList = new ArrayList<>();
+        dtoList = new ArrayList<>();
         //遍历菜品集合
         for (Dish dish : dishList) {
             //创建dto对象
@@ -165,9 +189,11 @@ public class DishController {
             //将口味集合设置给dto
             dto.setFlavors(flavorList);
             //将dto添加进dto的集合
-            dishDtoList.add(dto);
+            dtoList.add(dto);
         }
-        return R.success(dishDtoList);
+        //将数据库查询结果 存入到Redis
+        redisTemplate.opsForValue().set(key,dtoList,60, TimeUnit.MINUTES);
+        return R.success(dtoList);
     }
 
 
