@@ -1,0 +1,15 @@
+package com.zrrd.reggie.bean;
+
+
+import lombok.Data;
+
+@Data
+public class User {
+    private Long id;
+    private String name;
+    private String phone;
+    private String sex;
+    private Long idNumber;
+    private String avatar;
+    private Integer status;
+}
