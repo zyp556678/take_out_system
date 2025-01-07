@@ -11,6 +11,7 @@ public interface SetMealService extends IService<Setmeal> {
 
     void updateSetmeal(SetmealDto dto);
 
-    void deleteMeal(Long[] ids);
+    //删除套餐
+    void deleteSetmeal(Long[] ids);
 
 }

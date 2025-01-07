@@ -58,15 +58,18 @@ public class SetmealServiceImpl extends ServiceImpl<SetMealMapper, Setmeal> impl
     }
 
 
+    //删除套餐
     @Override
     @Transactional
-    public void deleteMeal(Long[] ids){
+    public void deleteSetmeal(Long[] ids) {
+        //将id的数组转为集合
         List<Long> list = Arrays.asList(ids);
+        //批量删除
         this.removeByIds(list);
-
-        for(Long id : ids){
-            QueryWrapper<SetmealDish> wrapper = new QueryWrapper<>();
-            wrapper.eq("setmeal_id", id);
+        //遍历获取id删除菜品
+        for (Long id : list) {
+            QueryWrapper<SetmealDish> wrapper =new QueryWrapper<>();
+            wrapper.eq("setmeal_id",id);
             setmealDishMapper.delete(wrapper);
         }
     }

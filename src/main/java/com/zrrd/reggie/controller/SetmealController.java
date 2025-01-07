@@ -9,6 +9,7 @@ import com.zrrd.reggie.service.SetMealService;
 import com.zrrd.reggie.service.SetmealDishService;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.web.bind.annotation.*;
 
@@ -105,6 +106,14 @@ public class SetmealController {
         return R.success("修改成功");
     }
 
+    //删除套餐
+    @DeleteMapping
+    @CacheEvict(value = "setmealCache",allEntries = true) //清除setmealCache名称下,所有的缓存数据
+    public R<String> delete(Long[] ids){
+        setMealService.deleteSetmeal(ids);
+        return R.success("删除成功");
+    }
+
     //根据分类ID查询套餐列表
     @GetMapping("/list")
     @Cacheable(value = "setmealCache",key = "'setmeal_'+#categoryId")
@@ -126,5 +135,7 @@ public class SetmealController {
         List<SetmealDish> dishList = setmealDishService.list(wrapper);
         return R.success(dishList);
     }
+
+
 
 }
