@@ -1,6 +1,6 @@
 
 
-# 鲲鹏外卖点餐系统 (Reggie Take-Out System)
+# 鲲鹏外卖点餐系统
 
 ## 项目简介
 
